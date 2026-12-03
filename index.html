@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Direzione bussola da carta – Rev. 3</title>
+<title>Direzione bussola da carta – Rev. 4</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   :root{--bg:#f4f5f2;--card:#fff;--ink:#1d2421;--mut:#5d6b64;--line:#d6dbd6;--acc:#1f5f4a;--hl:#e6f2ec;--hlb:#1f5f4a;--warn:#9a3b1c}
@@ -49,7 +49,7 @@
 <body>
 <header>
   <h1>Direzione bussola da carta topografica</h1>
-  <div class="rev">Rev. 3 — aggiornato il 3 dicembre 2026 · calcolo offline, GPS e mappa con internet</div>
+  <div class="rev">Rev. 4 — aggiornato il 3 dicembre 2026 · calcolo offline, GPS e mappa con internet</div>
 </header>
 <main>
 
@@ -145,6 +145,7 @@
     </svg>
     <div>
       <div class="hl" style="margin:0"><div class="k">DOVE ANDARE</div><div class="v" id="turn">—</div><div class="s" id="head">Bussola del telefono non attiva</div></div>
+      <div class="hl" style="margin:8px 0 0"><div class="k">DISTANZA DA B</div><div class="v" id="dist">—</div><div class="s" id="distS">si aggiorna con il GPS in cammino</div></div>
     </div>
   </div>
   <button class="sec" id="cmpBtn" type="button" style="margin-top:10px">Attiva bussola del telefono</button>
@@ -166,7 +167,7 @@
   Il valore della carta viene aggiornato con la variazione annua: δ = δ<sub>rif</sub> + var. × (anno − anno rif.).<br>
   Le anomalie magnetiche locali (masse ferrose, linee elettriche, rocce vulcaniche) non sono prevedibili: tieni la bussola lontana da auto e attrezzi metallici.
   </p>
-  <p class="note"><b>Revisioni</b> — Rev. 1 (03/12/2026): calcolo da coordinate. Rev. 2 (03/12/2026): posizione GPS, modalità in cammino, mappa con selettore e scelta dell'arrivo, freccia con la bussola del telefono, trasformazione di datum per ED50 e Roma40. Rev. 3 (03/12/2026): scelta anche della partenza toccando la mappa; messaggio GPS più chiaro.</p>
+  <p class="note"><b>Revisioni</b> — Rev. 1 (03/12/2026): calcolo da coordinate. Rev. 2 (03/12/2026): posizione GPS, modalità in cammino, mappa con selettore e scelta dell'arrivo, freccia con la bussola del telefono, trasformazione di datum per ED50 e Roma40. Rev. 3 (03/12/2026): scelta anche della partenza toccando la mappa; messaggio GPS più chiaro. Rev. 4 (03/12/2026): distanza da B accanto alla freccia; cerchi a 50, 100 e 500 m intorno a B sulla mappa.</p>
 </section>
 </main>
 
@@ -410,7 +411,7 @@ updLabels();
 $("date").value=todayStr();
 
 /* ===== Calcolo ===== */
-let target={mag:null,geo:null};
+let target={mag:null,geo:null,dist:null};
 function compute(fit){
   const out=$("out"),msg=$("msg");
   out.style.display="block";msg.innerHTML="";
@@ -443,7 +444,7 @@ function compute(fit){
     if(use==="car"&&dCar===null){use="mod";msg.innerHTML+='<p class="err">Valore della carta non inserito: uso il modello WMM2025.</p>';}
     const dUse=use==="car"?dCar:dMod;
     const azMag=norm360(azGeo-dUse);
-    target={mag:azMag,geo:azGeo};
+    target={mag:azMag,geo:azGeo,dist:inv.s};
 
     $("r_azm").textContent=dm(azMag);
     $("r_azm2").textContent=azMag.toFixed(2)+"° · contrazimut (B → A) "+dm(azMag+180)+" · δ usata: "+(use==="car"?"carta":"modello WMM2025");
@@ -466,7 +467,7 @@ function compute(fit){
     drawMap(A.wgs,B.wgs,fit);
     updArrow();
   }catch(e){
-    target={mag:null,geo:null};
+    target={mag:null,geo:null,dist:null};
     msg.innerHTML='<p class="err">'+(typeof e==="string"?e:"Errore di calcolo: "+e.message)+'</p>';
     for(const id of ["r_azm","r_d"])$(id).textContent="—";
     for(const id of ["r_azm2","r_d2","nt"])$(id).textContent="";
@@ -477,7 +478,16 @@ function compute(fit){
 $("go").addEventListener("click",()=>compute(true));
 
 /* ===== Mappa ===== */
-let map=null,mA=null,mB=null,line=null;
+let map=null,mA=null,mB=null,line=null,rings=[];
+const RINGS=[50,100,500];
+function drawRings(b){
+  for(const r of rings)map.removeLayer(r);rings=[];
+  for(const r of RINGS){
+    rings.push(L.circle([b.lat,b.lon],{radius:r,color:"#9a3b1c",weight:1.5,fill:false,dashArray:"4 4",interactive:false}).addTo(map));
+    const lab=L.divIcon({className:"",html:'<span style="font:600 11px system-ui,sans-serif;color:#9a3b1c;background:rgba(255,255,255,.85);padding:1px 4px;border-radius:4px;white-space:nowrap">'+r+' m</span>',iconSize:null,iconAnchor:[14,8]});
+    rings.push(L.marker([b.lat+r/111320,b.lon],{icon:lab,interactive:false}).addTo(map));
+  }
+}
 function initMap(){
   if(typeof L==="undefined"){$("map").style.display="none";$("mapOff").style.display="block";return;}
   map=L.map("map").setView([41.9,12.5],10);
@@ -499,7 +509,7 @@ function initMap(){
 function drawMap(a,b,fit){
   if(!map)return;
   if(a){if(!mA)mA=L.circleMarker([a.lat,a.lon],{radius:8,color:"#fff",weight:2,fillColor:"#1f5f4a",fillOpacity:1}).addTo(map).bindTooltip("A");else mA.setLatLng([a.lat,a.lon]);}
-  if(b){if(!mB)mB=L.circleMarker([b.lat,b.lon],{radius:8,color:"#fff",weight:2,fillColor:"#9a3b1c",fillOpacity:1}).addTo(map).bindTooltip("B");else mB.setLatLng([b.lat,b.lon]);}
+  if(b){if(!mB)mB=L.circleMarker([b.lat,b.lon],{radius:8,color:"#fff",weight:2,fillColor:"#9a3b1c",fillOpacity:1}).addTo(map).bindTooltip("B");else mB.setLatLng([b.lat,b.lon]);drawRings(b);}
   if(a&&b){
     const pts=[[a.lat,a.lon],[b.lat,b.lon]];
     if(!line)line=L.polyline(pts,{color:"#1f5f4a",weight:3,dashArray:"6 6"}).addTo(map);else line.setLatLngs(pts);
@@ -556,6 +566,9 @@ function updArrow(){
   if(!cmpOn){$("head").textContent="Bussola del telefono non attiva";}
   else if(heading===null){$("head").textContent="In attesa del sensore… (se non cambia, il telefono o il browser non lo forniscono)";}
   else $("head").textContent="Il telefono punta a "+Math.round(heading)+"° ("+(geoSens?"nord vero":"nord magnetico")+")";
+  if(target.dist===null){$("dist").textContent="—";$("distS").textContent="si aggiorna con il GPS in cammino";}
+  else{const d0=target.dist;$("dist").textContent=d0>=1000?(d0/1000).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" km":Math.round(d0).toLocaleString("it-IT")+" m";
+    $("distS").textContent=watchId!==null?"in cammino: si aggiorna a ogni posizione GPS":"distanza A → B sul terreno";}
   if(tgt===null){$("turn").textContent="—";$("arrow").style.transform="rotate(0deg)";return;}
   if(!cmpOn||heading===null){$("turn").textContent=Math.round(tgt)+"°";$("arrow").style.transform="rotate("+tgt+"deg)";return;}
   const d=norm180(tgt-heading);
