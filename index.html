@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Direzione bussola da carta – Rev. 5</title>
+<title>Direzione bussola da carta – Rev. 6</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   :root{--bg:#f4f5f2;--card:#fff;--ink:#1d2421;--mut:#5d6b64;--line:#d6dbd6;--acc:#1f5f4a;--hl:#e6f2ec;--hlb:#1f5f4a;--warn:#9a3b1c}
@@ -49,7 +49,7 @@
 <body>
 <header>
   <h1>Direzione bussola da carta topografica</h1>
-  <div class="rev">Rev. 5 — aggiornato il 6 dicembre 2026 · calcolo offline, GPS e mappa con internet</div>
+  <div class="rev">Rev. 6 — aggiornato il 6 dicembre 2026 · calcolo offline, GPS e mappa con internet</div>
 </header>
 <main>
 
@@ -164,6 +164,41 @@
 </section>
 
 <section>
+  <h2>5 · Posizione cartografica (coordinatometro)</h2>
+  <label>Sistema del reticolo della carta</label>
+  <select id="c_sys">
+    <option value="auto84" selected>UTM WGS84 / ETRF2000 – fuso automatico</option>
+    <option value="utm84_32">UTM WGS84 / ETRF2000 – fuso 32</option>
+    <option value="utm84_33">UTM WGS84 / ETRF2000 – fuso 33</option>
+    <option value="utm84_34">UTM WGS84 / ETRF2000 – fuso 34</option>
+    <option value="utm50_32">UTM ED50 – fuso 32</option>
+    <option value="utm50_33">UTM ED50 – fuso 33</option>
+    <option value="utm50_34">UTM ED50 – fuso 34</option>
+    <option value="gb_o">Gauss-Boaga Roma40 – fuso Ovest</option>
+    <option value="gb_e">Gauss-Boaga Roma40 – fuso Est</option>
+  </select>
+  <button class="sec" id="c_gps" type="button" style="margin-top:10px">La mia posizione</button>
+  <div class="hint" id="c_gpsInfo"></div>
+  <div class="row">
+    <div><label>Mia posizione E (m)</label><input id="c_E" inputmode="decimal"></div>
+    <div><label>Mia posizione N (m)</label><input id="c_N" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label>Scala della carta</label>
+      <select id="c_sc"><option value="5000">1:5.000</option><option value="10000">1:10.000</option><option value="25000" selected>1:25.000</option><option value="50000">1:50.000</option><option value="free">libera…</option></select></div>
+    <div><label>Scala libera 1:</label><input id="c_scf" inputmode="numeric" placeholder="es. 20000" disabled></div>
+  </div>
+  <div class="row">
+    <div><label>Linea del reticolo E (m)</label><input id="c_gE" inputmode="decimal"></div>
+    <div><label>Linea del reticolo N (m)</label><input id="c_gN" inputmode="decimal"></div>
+  </div>
+  <div class="hint" id="c_step">Le linee del reticolo sono proposte in automatico (quella subito a sinistra e quella subito sotto la tua posizione) e si possono modificare.</div>
+  <div class="hl"><div class="k" id="c_kE">VERSO DESTRA dalla linea E</div><div class="v" id="c_cmE">—</div><div class="s" id="c_sE"></div></div>
+  <div class="hl"><div class="k" id="c_kN">VERSO L'ALTO dalla linea N</div><div class="v" id="c_cmN">—</div><div class="s" id="c_sN"></div></div>
+  <p class="note" id="c_note"></p>
+</section>
+
+<section>
   <h2>Come funziona</h2>
   <p class="note">
   Az. rete (sulla carta) <b>+ γ</b> (convergenza del meridiano) = Az. geografico; Az. geografico <b>− δ</b> (declinazione, positiva verso Est) = Az. magnetico.<br>
@@ -173,7 +208,7 @@
   Il valore della carta viene aggiornato con la variazione annua: δ = δ<sub>rif</sub> + var. × (anno − anno rif.).<br>
   Le anomalie magnetiche locali (masse ferrose, linee elettriche, rocce vulcaniche) non sono prevedibili: tieni la bussola lontana da auto e attrezzi metallici.
   </p>
-  <p class="note"><b>Revisioni</b> — Rev. 1 (03/12/2026): calcolo da coordinate. Rev. 2 (03/12/2026): posizione GPS, modalità in cammino, mappa con selettore e scelta dell'arrivo, freccia con la bussola del telefono, trasformazione di datum per ED50 e Roma40. Rev. 3 (03/12/2026): scelta anche della partenza toccando la mappa; messaggio GPS più chiaro. Rev. 4 (03/12/2026): distanza da B accanto alla freccia; cerchi a 50, 100 e 500 m intorno a B sulla mappa. Rev. 5 (06/12/2026): freccia stabilizzata (media dei valori del sensore, schermo aggiornato 4 volte al secondo, soglia di 2°, rotazione sempre per la via più breve) e selettore della reattività.</p>
+  <p class="note"><b>Revisioni</b> — Rev. 1 (03/12/2026): calcolo da coordinate. Rev. 2 (03/12/2026): posizione GPS, modalità in cammino, mappa con selettore e scelta dell'arrivo, freccia con la bussola del telefono, trasformazione di datum per ED50 e Roma40. Rev. 3 (03/12/2026): scelta anche della partenza toccando la mappa; messaggio GPS più chiaro. Rev. 4 (03/12/2026): distanza da B accanto alla freccia; cerchi a 50, 100 e 500 m intorno a B sulla mappa. Rev. 5 (06/12/2026): freccia stabilizzata (media dei valori del sensore, schermo aggiornato 4 volte al secondo, soglia di 2°, rotazione sempre per la via più breve) e selettore della reattività. Rev. 6 (06/12/2026): sezione 5 "Posizione cartografica" — posizione GPS nel sistema del reticolo, linee del reticolo proposte e modificabili, distanze in cm per il coordinatometro, errore di graficismo.</p>
 </section>
 </main>
 
@@ -605,6 +640,73 @@ $("cmpBtn").addEventListener("click",async()=>{
   btn.textContent="Disattiva bussola del telefono";btn.classList.add("on");updArrow();
 });
 updArrow();
+
+/* ===== 5 · Posizione cartografica ===== */
+let cWgs=null,cAcc=null;
+function cSys(lonHint){
+  const v=$("c_sys").value;
+  if(v!=="auto84")return SYS[v];
+  const lon=lonHint!=null?lonHint:(cWgs?cWgs.lon:12.5);
+  const z=Math.floor((lon+180)/6)+1;
+  return {ell:"WGS84",lon0:z*6-183,FE:500000,k0:0.9996,dat:"WGS",name:"UTM WGS84 fuso "+z,zone:z};
+}
+function cScale(){const v=$("c_sc").value;return v==="free"?num("c_scf"):Number(v);}
+function cStepFor(sc){return sc>=20000?1000:100;}
+function fmtCm(x){return x.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" cm";}
+function fmtInt(x){return Math.round(x).toLocaleString("it-IT");}
+function cFillFromWgs(){
+  if(!cWgs)return;
+  const s=cSys(),loc=wgsToLocal(cWgs.lat,cWgs.lon,s.dat),g=tmForward(loc.lat,loc.lon,s);
+  $("c_E").value=g.E.toFixed(1);$("c_N").value=g.N.toFixed(1);
+  cPropose();
+}
+function cPropose(){
+  const E=num("c_E"),N=num("c_N"),sc=cScale();
+  if(isNaN(E)||isNaN(N)||!(sc>0)){cCalc();return;}
+  const st=cStepFor(sc);
+  $("c_gE").value=Math.floor(E/st)*st;$("c_gN").value=Math.floor(N/st)*st;
+  cCalc();
+}
+function cCalc(){
+  const E=num("c_E"),N=num("c_N"),gE=num("c_gE"),gN=num("c_gN"),sc=cScale();
+  const s=cSys();
+  $("c_step").textContent="Sistema: "+s.name+". Linee proposte ogni "+(sc>0?fmtInt(cStepFor(sc))+" m":"—")+" (quella subito a sinistra e quella subito sotto la tua posizione), modificabili.";
+  if([E,N,gE,gN].some(isNaN)||!(sc>0)){
+    for(const id of ["c_cmE","c_cmN"])$(id).textContent="—";
+    for(const id of ["c_sE","c_sN"])$(id).textContent="";
+    $("c_note").textContent=!(sc>0)?"Inserisci la scala della carta.":"Inserisci la tua posizione (o usa il GPS) e le linee del reticolo.";
+    return;
+  }
+  const dE=E-gE,dN=N-gN,cmE=dE/sc*100,cmN=dN/sc*100;
+  $("c_kE").textContent=(dE>=0?"VERSO DESTRA":"VERSO SINISTRA")+" dalla linea E "+fmtInt(gE);
+  $("c_kN").textContent=(dN>=0?"VERSO L'ALTO":"VERSO IL BASSO")+" dalla linea N "+fmtInt(gN);
+  $("c_cmE").textContent=fmtCm(Math.abs(cmE));$("c_cmN").textContent=fmtCm(Math.abs(cmN));
+  $("c_sE").textContent=(Math.abs(cmE)*10).toFixed(1).replace(".",",")+" mm · "+fmtInt(Math.abs(dE))+" m sul terreno";
+  $("c_sN").textContent=(Math.abs(cmN)*10).toFixed(1).replace(".",",")+" mm · "+fmtInt(Math.abs(dN))+" m sul terreno";
+  const eg=0.0003*sc;
+  let nt="Scala 1:"+fmtInt(sc)+". Errore di graficismo 0,3 mm sulla carta = ±"+eg.toLocaleString("it-IT",{maximumFractionDigits:1})+" m sul terreno";
+  if(cAcc!==null)nt+="; precisione GPS ±"+Math.round(cAcc)+" m: "+(cAcc>eg?"prevale l'errore del GPS":"prevale l'errore di graficismo");
+  nt+=". ";
+  const st=cStepFor(sc);
+  if(dE<0||dN<0||dE>st||dN>st)nt+="Attenzione: la posizione non cade nel quadrato del reticolo indicato. ";
+  if(s.dat!=="WGS")nt+="Posizione GPS trasformata in "+(s.dat==="ED50"?"ED50 (EPSG 1133, ±10 m circa)":"Roma40 (EPSG 1660, ±4 m circa)")+". ";
+  $("c_note").textContent=nt;
+}
+$("c_gps").addEventListener("click",()=>{
+  if(!navigator.geolocation){$("c_gpsInfo").textContent="Il browser non supporta la geolocalizzazione.";return;}
+  $("c_gpsInfo").textContent="Ricerca posizione…";
+  navigator.geolocation.getCurrentPosition(p=>{
+    cWgs={lat:p.coords.latitude,lon:p.coords.longitude};cAcc=p.coords.accuracy;
+    $("c_gpsInfo").textContent="GPS: precisione ±"+Math.round(cAcc)+" m · "+new Date(p.timestamp).toLocaleTimeString("it-IT");
+    cFillFromWgs();
+  },e=>{$("c_gpsInfo").textContent=(e&&e.code===1)?"Permesso di posizione negato.":"Posizione non disponibile.";},{enableHighAccuracy:true,timeout:30000,maximumAge:0});
+});
+$("c_sys").addEventListener("change",()=>{if(cWgs)cFillFromWgs();else cCalc();});
+$("c_sc").addEventListener("change",()=>{$("c_scf").disabled=$("c_sc").value!=="free";cPropose();});
+$("c_scf").addEventListener("input",cPropose);
+for(const id of ["c_E","c_N"])$(id).addEventListener("input",()=>{cWgs=null;cAcc=null;cPropose();});
+for(const id of ["c_gE","c_gN"])$(id).addEventListener("input",cCalc);
+cCalc();
 </script>
 </body>
 </html>
