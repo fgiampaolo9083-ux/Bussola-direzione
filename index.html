@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Direzione bussola da carta – Rev. 4</title>
+<title>Direzione bussola da carta – Rev. 5</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   :root{--bg:#f4f5f2;--card:#fff;--ink:#1d2421;--mut:#5d6b64;--line:#d6dbd6;--acc:#1f5f4a;--hl:#e6f2ec;--hlb:#1f5f4a;--warn:#9a3b1c}
@@ -49,7 +49,7 @@
 <body>
 <header>
   <h1>Direzione bussola da carta topografica</h1>
-  <div class="rev">Rev. 4 — aggiornato il 3 dicembre 2026 · calcolo offline, GPS e mappa con internet</div>
+  <div class="rev">Rev. 5 — aggiornato il 6 dicembre 2026 · calcolo offline, GPS e mappa con internet</div>
 </header>
 <main>
 
@@ -149,6 +149,12 @@
     </div>
   </div>
   <button class="sec" id="cmpBtn" type="button" style="margin-top:10px">Attiva bussola del telefono</button>
+  <label style="margin-top:10px">Reattività della freccia</label>
+  <div class="radio">
+    <label><input type="radio" name="rea" value="0.3"> Alta</label>
+    <label><input type="radio" name="rea" value="0.8" checked> Media</label>
+    <label><input type="radio" name="rea" value="2"> Bassa</label>
+  </div>
   <label style="margin-top:10px">Il sensore del telefono indica</label>
   <div class="radio">
     <label><input type="radio" name="sens" value="mag" checked> Nord magnetico</label>
@@ -167,7 +173,7 @@
   Il valore della carta viene aggiornato con la variazione annua: δ = δ<sub>rif</sub> + var. × (anno − anno rif.).<br>
   Le anomalie magnetiche locali (masse ferrose, linee elettriche, rocce vulcaniche) non sono prevedibili: tieni la bussola lontana da auto e attrezzi metallici.
   </p>
-  <p class="note"><b>Revisioni</b> — Rev. 1 (03/12/2026): calcolo da coordinate. Rev. 2 (03/12/2026): posizione GPS, modalità in cammino, mappa con selettore e scelta dell'arrivo, freccia con la bussola del telefono, trasformazione di datum per ED50 e Roma40. Rev. 3 (03/12/2026): scelta anche della partenza toccando la mappa; messaggio GPS più chiaro. Rev. 4 (03/12/2026): distanza da B accanto alla freccia; cerchi a 50, 100 e 500 m intorno a B sulla mappa.</p>
+  <p class="note"><b>Revisioni</b> — Rev. 1 (03/12/2026): calcolo da coordinate. Rev. 2 (03/12/2026): posizione GPS, modalità in cammino, mappa con selettore e scelta dell'arrivo, freccia con la bussola del telefono, trasformazione di datum per ED50 e Roma40. Rev. 3 (03/12/2026): scelta anche della partenza toccando la mappa; messaggio GPS più chiaro. Rev. 4 (03/12/2026): distanza da B accanto alla freccia; cerchi a 50, 100 e 500 m intorno a B sulla mappa. Rev. 5 (06/12/2026): freccia stabilizzata (media dei valori del sensore, schermo aggiornato 4 volte al secondo, soglia di 2°, rotazione sempre per la via più breve) e selettore della reattività.</p>
 </section>
 </main>
 
@@ -550,35 +556,44 @@ $("liveBtn").addEventListener("click",()=>{
 });
 
 /* ===== Bussola del telefono ===== */
-let heading=null,cmpOn=false;
+let heading=null,cmpOn=false,sx=null,sy=null,lastT=0,shown=null,arrowRot=0,loop=null;
+function tau(){return Number(document.querySelector('input[name="rea"]:checked').value);}
 function screenAngle(){return (screen.orientation&&typeof screen.orientation.angle==="number")?screen.orientation.angle:(window.orientation||0);}
 function onOri(e){
   let h=null;
   if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
   else if(e.alpha!==null&&(e.absolute||e.type==="deviceorientationabsolute"))h=360-e.alpha;
   if(h===null)return;
-  heading=norm360(h+screenAngle());
-  updArrow();
+  h=norm360(h+screenAngle())*D2R;
+  const now=performance.now();
+  if(sx===null){sx=Math.cos(h);sy=Math.sin(h);}
+  else{const k=1-Math.exp(-Math.max(now-lastT,1)/1000/tau());sx+=k*(Math.cos(h)-sx);sy+=k*(Math.sin(h)-sy);}
+  lastT=now;
+  heading=norm360(Math.atan2(sy,sx)*R2D); // media circolare: corretta anche a cavallo di 0°/360°
 }
+function setArrow(d){arrowRot+=norm180(d-arrowRot);$("arrow").style.transform="rotate("+arrowRot.toFixed(1)+"deg)";} // sempre la via più breve
 function updArrow(){
   const geoSens=document.querySelector('input[name="sens"]:checked').value==="geo";
   const tgt=geoSens?target.geo:target.mag;
   if(!cmpOn){$("head").textContent="Bussola del telefono non attiva";}
   else if(heading===null){$("head").textContent="In attesa del sensore… (se non cambia, il telefono o il browser non lo forniscono)";}
-  else $("head").textContent="Il telefono punta a "+Math.round(heading)+"° ("+(geoSens?"nord vero":"nord magnetico")+")";
+  else{
+    if(shown===null||Math.abs(norm180(heading-shown))>=2)shown=heading; // soglia di 2°
+    $("head").textContent="Il telefono punta a "+Math.round(shown)+"° ("+(geoSens?"nord vero":"nord magnetico")+")";
+  }
   if(target.dist===null){$("dist").textContent="—";$("distS").textContent="si aggiorna con il GPS in cammino";}
   else{const d0=target.dist;$("dist").textContent=d0>=1000?(d0/1000).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})+" km":Math.round(d0).toLocaleString("it-IT")+" m";
     $("distS").textContent=watchId!==null?"in cammino: si aggiorna a ogni posizione GPS":"distanza A → B sul terreno";}
-  if(tgt===null){$("turn").textContent="—";$("arrow").style.transform="rotate(0deg)";return;}
-  if(!cmpOn||heading===null){$("turn").textContent=Math.round(tgt)+"°";$("arrow").style.transform="rotate("+tgt+"deg)";return;}
-  const d=norm180(tgt-heading);
-  $("arrow").style.transform="rotate("+d+"deg)";
+  if(tgt===null){$("turn").textContent="—";setArrow(0);return;}
+  if(!cmpOn||shown===null){$("turn").textContent=Math.round(tgt)+"°";setArrow(tgt);return;}
+  const d=norm180(tgt-shown);
+  setArrow(d);
   $("turn").textContent=Math.abs(d)<=3?"Dritto":("Gira "+Math.round(Math.abs(d))+"° a "+(d>0?"destra":"sinistra"));
 }
 document.querySelectorAll('input[name="sens"]').forEach(r=>r.addEventListener("change",updArrow));
 $("cmpBtn").addEventListener("click",async()=>{
   const btn=$("cmpBtn");
-  if(cmpOn){window.removeEventListener("deviceorientationabsolute",onOri);window.removeEventListener("deviceorientation",onOri);cmpOn=false;heading=null;btn.textContent="Attiva bussola del telefono";btn.classList.remove("on");updArrow();return;}
+  if(cmpOn){window.removeEventListener("deviceorientationabsolute",onOri);window.removeEventListener("deviceorientation",onOri);cmpOn=false;heading=null;shown=null;sx=null;sy=null;clearInterval(loop);loop=null;btn.textContent="Attiva bussola del telefono";btn.classList.remove("on");updArrow();return;}
   try{
     if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
       const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")throw 0;
@@ -586,7 +601,8 @@ $("cmpBtn").addEventListener("click",async()=>{
   }catch(_){$("head").textContent="Permesso per il sensore negato.";return;}
   if("ondeviceorientationabsolute" in window)window.addEventListener("deviceorientationabsolute",onOri);
   else window.addEventListener("deviceorientation",onOri);
-  cmpOn=true;btn.textContent="Disattiva bussola del telefono";btn.classList.add("on");updArrow();
+  cmpOn=true;loop=setInterval(updArrow,250); // schermo aggiornato 4 volte al secondo
+  btn.textContent="Disattiva bussola del telefono";btn.classList.add("on");updArrow();
 });
 updArrow();
 </script>
