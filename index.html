@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Direzione bussola da carta – Rev. 6</title>
+<title>Direzione bussola da carta – Rev. 7</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   :root{--bg:#f4f5f2;--card:#fff;--ink:#1d2421;--mut:#5d6b64;--line:#d6dbd6;--acc:#1f5f4a;--hl:#e6f2ec;--hlb:#1f5f4a;--warn:#9a3b1c}
@@ -39,6 +39,14 @@
   .note{font-size:.8rem;color:var(--mut);line-height:1.4}
   .err{color:var(--warn);font-weight:600;font-size:.9rem}
   .hint{font-size:.78rem;color:var(--mut);margin-top:3px}
+  details.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+  details.card>summary{list-style:none;padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px}
+  details.card>summary::-webkit-details-marker{display:none}
+  details.card>summary::before{content:"▸";color:var(--acc);font-size:1.05rem;line-height:1;transition:transform .2s}
+  details.card[open]>summary::before{transform:rotate(90deg)}
+  details.card>summary h2{margin:0}
+  details.card>.body{padding:0 14px 12px}
+  @media (prefers-reduced-motion:reduce){details.card>summary::before{transition:none}}
   #map{height:340px;border-radius:8px;border:1px solid var(--line);margin-top:8px}
   #mapOff{display:none}
   .arrowBox{display:flex;align-items:center;gap:14px}
@@ -49,12 +57,11 @@
 <body>
 <header>
   <h1>Direzione bussola da carta topografica</h1>
-  <div class="rev">Rev. 6 — aggiornato il 6 dicembre 2026 · calcolo offline, GPS e mappa con internet</div>
+  <div class="rev">Rev. 7 — aggiornato il 6 dicembre 2026 · calcolo offline, GPS e mappa con internet</div>
 </header>
 <main>
 
-<section>
-  <h2>1 · Sistema di coordinate della carta</h2>
+<details class="card"><summary><h2>1 · Sistema di coordinate della carta</h2></summary><div class="body">
   <select id="sys">
     <option value="utm84_32">UTM WGS84 / ETRF2000 – fuso 32</option>
     <option value="utm84_33" selected>UTM WGS84 / ETRF2000 – fuso 33</option>
@@ -86,10 +93,9 @@
     <div class="hint">Puoi scriverle oppure toccare il punto sulla mappa qui sotto.</div>
   </div>
   <div class="hint" id="geoHint" style="display:none">Latitudine e longitudine in gradi decimali (41.8902) oppure in gradi primi secondi separati da spazi (41 53 24.7). Longitudine Est positiva.</div>
-</section>
+</div></details>
 
-<section>
-  <h2>2 · Mappa</h2>
+<details class="card"><summary><h2>2 · Mappa</h2></summary><div class="body">
   <label>Il tocco sulla mappa imposta</label>
   <div class="radio">
     <label><input type="radio" name="tap" value="a"> Partenza (A)</label>
@@ -98,10 +104,9 @@
   <div id="map"></div>
   <p class="err" id="mapOff">Mappa non disponibile: serve la connessione a internet. Il calcolo con le coordinate scritte a mano funziona lo stesso.</p>
   <div class="hint">Lo sfondo si cambia con il selettore in alto a destra della mappa.</div>
-</section>
+</div></details>
 
-<section>
-  <h2>3 · Declinazione magnetica</h2>
+<details class="card"><summary><h2>3 · Declinazione magnetica</h2></summary><div class="body">
   <label>Data di utilizzo</label>
   <input id="date" type="date">
 
@@ -123,7 +128,7 @@
     <label><input type="radio" name="use" value="mod" checked> Modello WMM2025</label>
     <label><input type="radio" name="use" value="car"> Valore della carta</label>
   </div>
-</section>
+</div></details>
 
 <button id="go" type="button">Calcola</button>
 
@@ -136,8 +141,7 @@
   <p class="note" id="nt"></p>
 </section>
 
-<section>
-  <h2>4 · Freccia con la bussola del telefono</h2>
+<details class="card"><summary><h2>4 · Freccia con la bussola del telefono</h2></summary><div class="body">
   <div class="arrowBox">
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <circle cx="60" cy="60" r="56" fill="#e6f2ec" stroke="#1f5f4a" stroke-width="2"/>
@@ -161,10 +165,9 @@
     <label><input type="radio" name="sens" value="geo"> Nord vero</label>
   </div>
   <p class="note">Tieni il telefono in orizzontale, in verticale rispetto allo schermo (modalità ritratto) e lontano da oggetti metallici. Prima calibra la bussola muovendo il telefono a "8". La freccia indica la direzione di B rispetto alla parte alta del telefono. La precisione del sensore è di qualche grado: per lavoro usa la bussola tradizionale con l'azimut magnetico.</p>
-</section>
+</div></details>
 
-<section>
-  <h2>5 · Posizione cartografica (coordinatometro)</h2>
+<details class="card"><summary><h2>5 · Posizione cartografica (coordinatometro)</h2></summary><div class="body">
   <label>Sistema del reticolo della carta</label>
   <select id="c_sys">
     <option value="auto84" selected>UTM WGS84 / ETRF2000 – fuso automatico</option>
@@ -196,10 +199,9 @@
   <div class="hl"><div class="k" id="c_kE">VERSO DESTRA dalla linea E</div><div class="v" id="c_cmE">—</div><div class="s" id="c_sE"></div></div>
   <div class="hl"><div class="k" id="c_kN">VERSO L'ALTO dalla linea N</div><div class="v" id="c_cmN">—</div><div class="s" id="c_sN"></div></div>
   <p class="note" id="c_note"></p>
-</section>
+</div></details>
 
-<section>
-  <h2>Come funziona</h2>
+<details class="card"><summary><h2>Come funziona</h2></summary><div class="body">
   <p class="note">
   Az. rete (sulla carta) <b>+ γ</b> (convergenza del meridiano) = Az. geografico; Az. geografico <b>− δ</b> (declinazione, positiva verso Est) = Az. magnetico.<br>
   L'azimut geografico e la distanza sono calcolati con il problema inverso di Vincenty sull'ellissoide della carta (WGS84 o Hayford); γ è calcolata nel punto di partenza.<br>
@@ -208,8 +210,8 @@
   Il valore della carta viene aggiornato con la variazione annua: δ = δ<sub>rif</sub> + var. × (anno − anno rif.).<br>
   Le anomalie magnetiche locali (masse ferrose, linee elettriche, rocce vulcaniche) non sono prevedibili: tieni la bussola lontana da auto e attrezzi metallici.
   </p>
-  <p class="note"><b>Revisioni</b> — Rev. 1 (03/12/2026): calcolo da coordinate. Rev. 2 (03/12/2026): posizione GPS, modalità in cammino, mappa con selettore e scelta dell'arrivo, freccia con la bussola del telefono, trasformazione di datum per ED50 e Roma40. Rev. 3 (03/12/2026): scelta anche della partenza toccando la mappa; messaggio GPS più chiaro. Rev. 4 (03/12/2026): distanza da B accanto alla freccia; cerchi a 50, 100 e 500 m intorno a B sulla mappa. Rev. 5 (06/12/2026): freccia stabilizzata (media dei valori del sensore, schermo aggiornato 4 volte al secondo, soglia di 2°, rotazione sempre per la via più breve) e selettore della reattività. Rev. 6 (06/12/2026): sezione 5 "Posizione cartografica" — posizione GPS nel sistema del reticolo, linee del reticolo proposte e modificabili, distanze in cm per il coordinatometro, errore di graficismo.</p>
-</section>
+  <p class="note"><b>Revisioni</b> — Rev. 1 (03/12/2026): calcolo da coordinate. Rev. 2 (03/12/2026): posizione GPS, modalità in cammino, mappa con selettore e scelta dell'arrivo, freccia con la bussola del telefono, trasformazione di datum per ED50 e Roma40. Rev. 3 (03/12/2026): scelta anche della partenza toccando la mappa; messaggio GPS più chiaro. Rev. 4 (03/12/2026): distanza da B accanto alla freccia; cerchi a 50, 100 e 500 m intorno a B sulla mappa. Rev. 5 (06/12/2026): freccia stabilizzata (media dei valori del sensore, schermo aggiornato 4 volte al secondo, soglia di 2°, rotazione sempre per la via più breve) e selettore della reattività. Rev. 6 (06/12/2026): sezione 5 "Posizione cartografica" — posizione GPS nel sistema del reticolo, linee del reticolo proposte e modificabili, distanze in cm per il coordinatometro, errore di graficismo. Rev. 7 (06/12/2026): sezioni apribili e richiudibili (tutte chiuse all'avvio, indipendenti); Calcola e Risultato sempre visibili.</p>
+</div></details>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -558,6 +560,10 @@ function drawMap(a,b,fit){
   }else if(a&&fit)map.setView([a.lat,a.lon],15);
 }
 initMap();
+// la mappa sta in una sezione richiudibile: all'apertura ricalcola le dimensioni e si centra su A e B
+{const det=$("map").closest("details");
+ if(det)det.addEventListener("toggle",()=>{if(!det.open||!map)return;setTimeout(()=>{map.invalidateSize();
+   if(line)map.fitBounds(line.getLatLngs(),{padding:[40,40],maxZoom:16});else if(mA)map.setView(mA.getLatLng(),15);else if(mB)map.setView(mB.getLatLng(),15);},50);});}
 
 /* ===== GPS ===== */
 function gpsErr(e){
