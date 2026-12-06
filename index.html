@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Direzione bussola da carta – Rev. 7</title>
+<title>Direzione bussola da carta – Rev. 8</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   :root{--bg:#f4f5f2;--card:#fff;--ink:#1d2421;--mut:#5d6b64;--line:#d6dbd6;--acc:#1f5f4a;--hl:#e6f2ec;--hlb:#1f5f4a;--warn:#9a3b1c}
@@ -57,7 +57,7 @@
 <body>
 <header>
   <h1>Direzione bussola da carta topografica</h1>
-  <div class="rev">Rev. 7 — aggiornato il 6 dicembre 2026 · calcolo offline, GPS e mappa con internet</div>
+  <div class="rev">Rev. 8 — aggiornato il 6 dicembre 2026 · calcolo offline, GPS e mappa con internet</div>
 </header>
 <main>
 
@@ -137,8 +137,6 @@
   <div id="msg"></div>
   <div class="hl"><div class="k">AZIMUT MAGNETICO da impostare sulla bussola (A → B)</div><div class="v" id="r_azm"></div><div class="s" id="r_azm2"></div></div>
   <div class="hl"><div class="k">DISTANZA A → B</div><div class="v" id="r_d"></div><div class="s" id="r_d2"></div></div>
-  <table id="tab"></table>
-  <p class="note" id="nt"></p>
 </section>
 
 <details class="card"><summary><h2>4 · Freccia con la bussola del telefono</h2></summary><div class="body">
@@ -201,6 +199,11 @@
   <p class="note" id="c_note"></p>
 </div></details>
 
+<details class="card"><summary><h2>6 · Dettaglio del calcolo</h2></summary><div class="body">
+  <table id="tab"></table>
+  <p class="note" id="nt">Premi Calcola (o usa GPS e mappa) per vedere i passaggi del calcolo.</p>
+</div></details>
+
 <details class="card"><summary><h2>Come funziona</h2></summary><div class="body">
   <p class="note">
   Az. rete (sulla carta) <b>+ γ</b> (convergenza del meridiano) = Az. geografico; Az. geografico <b>− δ</b> (declinazione, positiva verso Est) = Az. magnetico.<br>
@@ -210,7 +213,7 @@
   Il valore della carta viene aggiornato con la variazione annua: δ = δ<sub>rif</sub> + var. × (anno − anno rif.).<br>
   Le anomalie magnetiche locali (masse ferrose, linee elettriche, rocce vulcaniche) non sono prevedibili: tieni la bussola lontana da auto e attrezzi metallici.
   </p>
-  <p class="note"><b>Revisioni</b> — Rev. 1 (03/12/2026): calcolo da coordinate. Rev. 2 (03/12/2026): posizione GPS, modalità in cammino, mappa con selettore e scelta dell'arrivo, freccia con la bussola del telefono, trasformazione di datum per ED50 e Roma40. Rev. 3 (03/12/2026): scelta anche della partenza toccando la mappa; messaggio GPS più chiaro. Rev. 4 (03/12/2026): distanza da B accanto alla freccia; cerchi a 50, 100 e 500 m intorno a B sulla mappa. Rev. 5 (06/12/2026): freccia stabilizzata (media dei valori del sensore, schermo aggiornato 4 volte al secondo, soglia di 2°, rotazione sempre per la via più breve) e selettore della reattività. Rev. 6 (06/12/2026): sezione 5 "Posizione cartografica" — posizione GPS nel sistema del reticolo, linee del reticolo proposte e modificabili, distanze in cm per il coordinatometro, errore di graficismo. Rev. 7 (06/12/2026): sezioni apribili e richiudibili (tutte chiuse all'avvio, indipendenti); Calcola e Risultato sempre visibili.</p>
+  <p class="note"><b>Revisioni</b> — Rev. 1 (03/12/2026): calcolo da coordinate. Rev. 2 (03/12/2026): posizione GPS, modalità in cammino, mappa con selettore e scelta dell'arrivo, freccia con la bussola del telefono, trasformazione di datum per ED50 e Roma40. Rev. 3 (03/12/2026): scelta anche della partenza toccando la mappa; messaggio GPS più chiaro. Rev. 4 (03/12/2026): distanza da B accanto alla freccia; cerchi a 50, 100 e 500 m intorno a B sulla mappa. Rev. 5 (06/12/2026): freccia stabilizzata (media dei valori del sensore, schermo aggiornato 4 volte al secondo, soglia di 2°, rotazione sempre per la via più breve) e selettore della reattività. Rev. 6 (06/12/2026): sezione 5 "Posizione cartografica" — posizione GPS nel sistema del reticolo, linee del reticolo proposte e modificabili, distanze in cm per il coordinatometro, errore di graficismo. Rev. 7 (06/12/2026): sezioni apribili e richiudibili (tutte chiuse all'avvio, indipendenti); Calcola e Risultato sempre visibili. Rev. 8 (06/12/2026): tabella dei passaggi e note spostate nella nuova sezione 6 "Dettaglio del calcolo"; nel Risultato restano azimut magnetico e distanza.</p>
 </div></details>
 </main>
 
